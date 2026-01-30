@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Yunoreverse Ultimate OG</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:Arial;background:#f2f2f2}
+.navbar{background:#0074bd;color:#fff;padding:10px;display:flex;justify-content:space-between;flex-wrap:wrap}
+.navbar button{background:#fff;color:#0074bd;border:none;padding:5px 8px;margin:2px;cursor:pointer;border-radius:4px}
+.page{display:none;padding:20px}
+.active{display:block}
+.box{background:#fff;padding:15px;max-width:400px;margin:auto;border-radius:6px}
+input,textarea{width:100%;padding:8px;margin:6px 0;border-radius:4px;border:1px solid #ccc}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,140px);gap:10px}
+.card{background:#fff;padding:10px;text-align:center;border-radius:6px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+.avatar{width:90px;height:90px;border-radius:50%;background:#aaa;margin:auto}
+.stats{display:flex;justify-content:space-around;margin-top:10px}
+#chatBox{height:120px;overflow-y:auto;background:#eee;padding:5px;border-radius:4px;margin-bottom:5px;font-size:12px}
+#gameCanvas{background:#cceeff;display:block;margin:auto;border:2px solid #0074bd;border-radius:6px}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <b>Yunoreverse OG Ultimate</b>
+  <div id="navBtns">
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('games')">Games</button>
+    <button onclick="show('catalog')">Catalog</button>
+    <button onclick="show('login')">Login</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<h2>Welcome to Yunoreverse OG Ultimate</h2>
+<p>All old Roblox vibes in one place.</p>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="page">
+<div class="box">
+<h3>Login</h3>
+<input id="luser" placeholder="Username">
+<input id="lpass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<hr>
+<h3>Register</h3>
+<input id="ruser" placeholder="Username">
+<input id="rpass" type="password" placeholder="Password">
+<button onclick="register()">Create account</button>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="page">
+<div class="box">
+<div class="avatar"></div>
+<h3 id="pname"></h3>
+<textarea id="pbio" placeholder="Write your bio..."></textarea>
+<button onclick="saveBio()">Save bio</button>
+<div class="stats">
+<div>Friends<br>0</div>
+<div>Followers<br>0</div>
+<div>Following<br>0</div>
+</div>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+
+<!-- CATALOG -->
+<div id="catalog" class="page">
+<h2>Catalog OG</h2>
+<div class="game-grid">
+<div class="card">Red Hat<br>50</div>
+<div class="card">Blue Shirt<br>25</div>
+<div class="card">Classic Face<br>0</div>
+<div class="card">Old Pants<br>30</div>
+<div class="card">Glasses OG<br>40</div>
+</div>
+</div>
+
+<!-- GAMES MENU -->
+<div id="games" class="page">
+<h2>Games</h2>
+<div class="game-grid">
+<div class="card" onclick="launchGame('ds')">Disaster Survival OG</div>
+<div class="card" onclick="launchGame('mm')">Murder Mystery 2 OG</div>
+<div class="card" onclick="launchGame('adopt')">Adopt Me OG</div>
+<div class="card" onclick="launchGame('obby1')">Obby Easy 1</div>
+<div class="card" onclick="launchGame('obby2')">Obby Easy 2</div>
+<div class="card" onclick="launchGame('obby3')">Obby Easy 3</div>
+<div class="card" onclick="launchGame('obby4')">Obby Easy 4</div>
+<div class="card" onclick="launchGame('obby5')">Obby Easy 5</div>
+<div class="card" onclick="launchGame('obby6')">Obby Easy 6</div>
+<div class="card" onclick="launchGame('brick')">Brick Battle OG</div>
+<div class="card" onclick="launchGame('prison')">Prison Life OG</div>
+<div class="card" onclick="launchGame('train')">Train Tycoon OG</div>
+<div class="card" onclick="launchGame('fort')">Faux Fortnite OG</div>
+</div>
+</div>
+
+<!-- GAME AREA -->
+<div id="gameArea" class="page">
+<h2 id="gameTitle"></h2>
+<div id="chatBox"></div>
+<canvas id="gameCanvas" width="600" height="400"></canvas>
+<button onclick="exitGame()">Exit Game</button>
+</div>
+
+<script>
+// ---------- USERS ----------
+let users = JSON.parse(localStorage.getItem("users")||"{}");
+let current = localStorage.getItem("current");
+
+// ---------- NAVIGATION ----------
+function show(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+// ---------- SAVE ----------
+function save(){
+ localStorage.setItem("users",JSON.stringify(users));
+ localStorage.setItem("current",current);
+}
+
+// ---------- REGISTER / LOGIN ----------
+function register(){
+ let u=ruser.value;
+ let p=rpass.value;
+ if(!u||!p||users[u])return alert("Error");
+ users[u]={pass:p,bio:"",score:{}};
+ save(); alert("Account created");
+}
+function login(){
+ let u=luser.value;
+ let p=lpass.value;
+ if(users[u]&&users[u].pass==p){
+  current=u; save(); loadProfile();
+ } else alert("Wrong login");
+}
+function loadProfile(){
+ document.getElementById("pname").innerText=current;
+ document.getElementById("pbio").value=users[current].bio;
+ document.getElementById("navBtns").innerHTML=`
+ <button onclick="show('home')">Home</button>
+ <button onclick="show('games')">Games</button>
+ <button onclick="show('catalog')">Catalog</button>
+ <button onclick="show('profile')">Profile</button>`;
+ show("profile");
+}
+function saveBio(){users[current].bio=pbio.value; save();}
+function logout(){current=null; localStorage.removeItem("current"); location.reload();}
+
+// ---------- GAME LOGIC ----------
+let gameData = {
+ ds: {bots:20, running:false},
+ mm: {bots:8, running:false},
+ adopt: {bots:8, running:false},
+ obby1:{bots:0,running:false}, obby2:{bots:0,running:false}, obby3:{bots:0,running:false}, obby4:{bots:0,running:false}, obby5:{bots:0,running:false}, obby6:{bots:0,running:false},
+ brick:{bots:6,running:false},
+ prison:{bots:8,running:false},
+ train:{bots:8,running:false},
+ fort:{bots:10,running:false}
+};
+let canvas = document.getElementById("gameCanvas");
+let ctx = canvas.getContext("2d");
+let chatBox = document.getElementById("chatBox");
+let bots=[];
+
+// ---------- LAUNCH GAME ----------
+function launchGame(id){
+ show("gameArea");
+ document.getElementById("gameTitle").innerText=document.querySelector(`.card[onclick*="${id}"]`).innerText;
+ bots=[];
+ let g = gameData[id];
+ g.running=true;
+
+// initialize bots
+for(let i=0;i<g.bots;i++){
+ bots.push({name:"Bot_"+Math.floor(Math.random()*1000),x:Math.random()*550,y:Math.random()*350,dx:(Math.random()-0.5)*2,dy:(Math.random()-0.5)*2,chatCooldown:Math.random()*5000});
+}
+gameLoop(id);
+botChatLoop(id);
+}
+
+// ---------- EXIT GAME ----------
+function exitGame(){
+ for(let g in gameData) gameData[g].running=false;
+ show("games");
+ chatBox.innerHTML="";
+}
+
+// ---------- GAME LOOP ----------
+function gameLoop(id){
+ if(!gameData[id].running) return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ // draw bots
+ bots.forEach(bot=>{
+  bot.x+=bot.dx;
+  bot.y+=bot.dy;
+  if(bot.x<0||bot.x>canvas.width-10) bot.dx*=-1;
+  if(bot.y<0||bot.y>canvas.height-10) bot.dy*=-1;
+  ctx.fillStyle="red";
+  ctx.fillRect(bot.x,bot.y,10,10);
+ });
+ requestAnimationFrame(()=>gameLoop(id));
+}
+
+// ---------- BOT CHAT ----------
+function botChatLoop(id){
+ if(!gameData[id].running) return;
+ bots.forEach(bot=>{
+  bot.chatCooldown-=1000;
+  if(bot.chatCooldown<=0){
+    let msgs=["Hi!","LOL","Let's play!","Help!","GG","I'm leaving!"];
+    let msg=msgs[Math.floor(Math.random()*msgs.length)];
+    chatBox.innerHTML+=`<b>${bot.name}:</b> ${msg}<br>`;
+    chatBox.scrollTop=chatBox.scrollHeight;
+    if(msg=="I'm leaving!"){
+      bots=bots.filter(b=>b!==bot);
+    }else{
+      bot.chatCooldown=Math.random()*5000+2000;
+    }
+  }
+ });
+ setTimeout(()=>botChatLoop(id),1000);
+}
+
+// ---------- INITIAL LOAD ----------
+if(current && users[current]) loadProfile();
+</script>
+</body>
+  </html>
